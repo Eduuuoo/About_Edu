@@ -20,6 +20,8 @@
   --surface-2: #f5f5f5;
   --skeleton-from: #f3f3f3;
   --skeleton-to: #e8e8e8;
+  --portrait-border: rgba(10, 10, 10, 0.14);
+  --portrait-shadow: 0 2px 10px rgba(10, 10, 10, 0.08), 0 1px 2px rgba(10, 10, 10, 0.05);
 }
 
 [data-theme="dark"] {
@@ -35,6 +37,8 @@
   --surface-2: #151515;
   --skeleton-from: #141414;
   --skeleton-to: #1f1f1f;
+  --portrait-border: rgba(245, 245, 245, 0.18);
+  --portrait-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 /* Base */
@@ -116,29 +120,33 @@ button:focus-visible {
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-areas: "portrait identity actions";
-  align-items: end;
+  align-items: center;
   gap: 1.5rem;
 }
 
-/* Retrato — moldura passe-partout em P&B */
+/* Retrato — cores naturais com moldura editorial discreta */
 .portrait {
   grid-area: portrait;
   position: relative;
   margin: 0;
   width: 108px;
   aspect-ratio: 4 / 5;
-  padding: 4px;
-  border: 1px solid var(--ink);
+  padding: 3px;
+  border: 1px solid var(--portrait-border);
+  border-radius: 10px;
   background: var(--bg);
+  box-shadow: var(--portrait-shadow);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .portrait img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 7px;
   object-fit: cover;
-  object-position: 50% 22%;
-  filter: grayscale(100%) contrast(1.08) brightness(1.02);
+  object-position: center 20%;
+  filter: none;
 }
 
 /* Fallback quando a imagem não carrega: iniciais tipográficas */
@@ -149,7 +157,8 @@ button:focus-visible {
 .portrait--fallback::after {
   content: attr(data-initials);
   position: absolute;
-  inset: 4px;
+  inset: 3px;
+  border-radius: 7px;
   display: grid;
   place-items: center;
   background: var(--surface-2);
@@ -825,7 +834,14 @@ button:focus-visible {
 
   .portrait {
     width: 78px;
-    padding: 3px;
+    padding: 2px;
+    border-radius: 7px;
+    border-color: #cfcfcf;
+    box-shadow: none;
+  }
+
+  .portrait img {
+    border-radius: 5px;
   }
 
   .hero-name {

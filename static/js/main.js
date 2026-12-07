@@ -2,7 +2,6 @@
   "use strict";
 
   const THEME_STORAGE_KEY = "theme";
-
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   // Linguagens do GitHub -> ícone monocromático do sprite (templates/partials/icons.html)
@@ -94,8 +93,193 @@
   }
 
   /* ------------------------------------------------------------------------
-     Integração com API Pública do GitHub (Repositórios Recentes)
+     Competências Técnicas Interativas (Hover/Click Desktop + Toque Mobile)
      ------------------------------------------------------------------------ */
+  function initInteractiveSkills() {
+    const container = document.getElementById("skills-interactive");
+    const popover = document.getElementById("skill-popover");
+    const backdrop = document.getElementById("skill-popover-backdrop");
+    const closeBtn = document.getElementById("skill-popover-close");
+    const titleEl = document.getElementById("skill-popover-title");
+    const whatEl = document.getElementById("skill-popover-what");
+    const practiceEl = document.getElementById("skill-popover-practice");
+
+    if (!container || !popover || !titleEl || !whatEl || !practiceEl) return;
+
+    const chips = Array.prototype.slice.call(container.querySelectorAll(".skill-chip"));
+    if (chips.length === 0) return;
+
+    const hoverMedia = window.matchMedia
+      ? window.matchMedia("(hover: hover) and (pointer: fine)")
+      : { matches: false };
+
+    let activeChip = null;
+    let isPinned = false;
+    let closeTimer = null;
+
+    function clearCloseTimer() {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    }
+
+    function isMobileView() {
+      return window.innerWidth <= 640;
+    }
+
+    function positionPopover(chip) {
+      if (isMobileView()) {
+        popover.style.top = "";
+        popover.style.left = "";
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const chipRect = chip.getBoundingClientRect();
+      const popWidth = Math.min(440, containerRect.width);
+      const top = chipRect.bottom - containerRect.top + 10;
+      let left = chipRect.left - containerRect.left;
+
+      if (left + popWidth > containerRect.width) {
+        left = Math.max(0, containerRect.width - popWidth);
+      }
+
+      popover.style.top = top + "px";
+      popover.style.left = left + "px";
+    }
+
+    function openPopover(chip, pin) {
+      clearCloseTimer();
+      chips.forEach(function (c) {
+        c.setAttribute("aria-expanded", String(c === chip));
+      });
+
+      activeChip = chip;
+      isPinned = Boolean(pin);
+
+      titleEl.textContent = chip.dataset.skillTitle || "";
+      whatEl.textContent = chip.dataset.skillWhat || "";
+      practiceEl.textContent = chip.dataset.skillPractice || "";
+
+      popover.hidden = false;
+      if (backdrop) {
+        backdrop.hidden = !isMobileView();
+      }
+
+      positionPopover(chip);
+
+      requestAnimationFrame(function () {
+        popover.classList.add("is-open");
+      });
+    }
+
+    function closePopover() {
+      clearCloseTimer();
+      if (!activeChip && popover.hidden) return;
+
+      chips.forEach(function (c) {
+        c.setAttribute("aria-expanded", "false");
+      });
+
+      popover.classList.remove("is-open");
+      popover.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+      activeChip = null;
+      isPinned = false;
+    }
+
+    function scheduleHoverClose() {
+      if (isPinned) return;
+      clearCloseTimer();
+      closeTimer = setTimeout(function () {
+        if (!isPinned) closePopover();
+      }, 180);
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener("mouseenter", function () {
+        if (!hoverMedia.matches || isMobileView()) return;
+        openPopover(chip, false);
+      });
+
+      chip.addEventListener("mouseleave", function () {
+        if (!hoverMedia.matches || isMobileView()) return;
+        scheduleHoverClose();
+      });
+
+      chip.addEventListener("click", function (event) {
+        event.stopPropagation();
+        if (activeChip === chip && isPinned) {
+          closePopover();
+        } else {
+          openPopover(chip, true);
+        }
+      });
+
+      chip.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          if (activeChip === chip && isPinned) {
+            closePopover();
+          } else {
+            openPopover(chip, true);
+          }
+        }
+      });
+    });
+
+    popover.addEventListener("mouseenter", clearCloseTimer);
+    popover.addEventListener("mouseleave", function () {
+      if (!hoverMedia.matches || isMobileView()) return;
+      scheduleHoverClose();
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const prevChip = activeChip;
+        closePopover();
+        if (prevChip) prevChip.focus();
+      });
+    }
+
+    if (backdrop) {
+      backdrop.addEventListener("click", closePopover);
+    }
+
+    document.addEventListener("click", function (event) {
+      if (!activeChip) return;
+      if (!popover.contains(event.target) && !container.contains(event.target)) {
+        closePopover();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && activeChip) {
+        const prevChip = activeChip;
+        closePopover();
+        if (prevChip) prevChip.focus();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (activeChip && !popover.hidden) {
+        if (backdrop) backdrop.hidden = !isMobileView();
+        positionPopover(activeChip);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Integração com API Pública do GitHub (Sincronização Automática)
+     ------------------------------------------------------------------------ */
+  function normalizeSlug(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  }
+
   function formatUpdatedDate(isoDate) {
     if (!isoDate) return "";
     try {
@@ -133,7 +317,7 @@
 
     const desc = document.createElement("p");
     desc.className = "repo-desc";
-    desc.textContent = repo.description || "Repositório público no GitHub.";
+    desc.textContent = repo.description || "Repositório público disponível no GitHub.";
 
     const meta = document.createElement("div");
     meta.className = "repo-meta";
@@ -190,10 +374,10 @@
     text.textContent = message;
 
     const link = document.createElement("a");
-    link.href = "https://github.com/" + encodeURIComponent(username);
+    link.href = "https://github.com/" + encodeURIComponent(username) + "?tab=repositories";
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "Abrir perfil no GitHub →";
+    link.textContent = "Ver repositórios no GitHub →";
 
     box.appendChild(text);
     box.appendChild(link);
@@ -206,15 +390,31 @@
     if (!section || !container) return;
 
     const username = (section.dataset.githubUser || "Eduuuoo").trim();
+    const featuredRaw = (section.dataset.featuredRepos || "").split(",");
+    const excluded = new Set([normalizeSlug(username)]);
+    featuredRaw.forEach(function (slug) {
+      const norm = normalizeSlug(slug);
+      if (norm) excluded.add(norm);
+    });
+
     const endpoint =
       "https://api.github.com/users/" +
       encodeURIComponent(username) +
-      "/repos?sort=updated&per_page=6";
+      "/repos?sort=updated&per_page=100";
 
     try {
       const response = await fetch(endpoint, {
         headers: { Accept: "application/vnd.github+json" },
       });
+
+      if (response.status === 403 || response.status === 429) {
+        renderFallback(
+          container,
+          username,
+          "Limite temporário da API pública do GitHub atingido. Você pode conferir os repositórios diretamente no perfil."
+        );
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("GitHub API status " + response.status);
@@ -226,26 +426,28 @@
       }
 
       const filtered = repos.filter(function (repo) {
-        return (
-          repo &&
-          !repo.fork &&
-          typeof repo.name === "string" &&
-          repo.name.toLowerCase() !== username.toLowerCase()
-        );
+        if (!repo || typeof repo.name !== "string") return false;
+        if (repo.fork || repo.archived || repo.disabled) return false;
+        if (typeof repo.size === "number" && repo.size === 0) return false;
+
+        const normName = normalizeSlug(repo.name);
+        if (!normName || excluded.has(normName)) return false;
+
+        return true;
       });
 
       if (filtered.length === 0) {
         renderFallback(
           container,
           username,
-          "Nenhum repositório público adicional encontrado no momento."
+          "Os projetos públicos principais já estão listados nos destaques acima."
         );
         return;
       }
 
       container.textContent = "";
       const fragment = document.createDocumentFragment();
-      filtered.forEach(function (repo) {
+      filtered.slice(0, 6).forEach(function (repo) {
         fragment.appendChild(buildRepoCard(repo));
       });
       container.appendChild(fragment);
@@ -253,7 +455,7 @@
       renderFallback(
         container,
         username,
-        "Não foi possível carregar os repositórios recentes agora."
+        "Não foi possível sincronizar os repositórios automaticamente agora."
       );
     }
   }
@@ -262,6 +464,7 @@
     initAvatarFallback();
     initThemeToggle();
     initPrintButton();
+    initInteractiveSkills();
     initGitHubRepos();
   });
 })();

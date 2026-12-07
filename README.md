@@ -17,7 +17,7 @@ Aplicação web leve em **Python (Flask)** de página única (*single-page*), mi
     ├── css/
     │   └── style.css
     ├── img/
-    │   └── avatar.jpg      # retrato 4:5 (exibido em P&B via CSS)
+    │   └── avatar.jpg      # retrato colorido natural (fallback caso static/imagem/avatar.png não exista)
     └── js/
         └── main.js
 ```

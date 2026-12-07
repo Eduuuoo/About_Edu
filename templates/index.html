@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ profile.name }} — Currículo &amp; Portfólio</title>
-  <meta name="description" content="{{ profile.title }}. {{ profile.summary }}" />
+  <title>{{ profile.name }} — Portfólio, Currículo &amp; Sobre Mim</title>
+  <meta name="description" content="{{ profile.title }}. {{ profile.about }}" />
   <meta name="color-scheme" content="light dark" />
 
   <!-- Previne flash de tema incorreto antes do carregamento do CSS -->
@@ -21,11 +21,11 @@
     })();
   </script>
 
-  <!-- Tipografia editorial: serifa para o nome, sans para leitura, mono para rótulos -->
+  <!-- Tipografia híbrida: editorial para nome/textos e mono discreta para tags/metadados -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
@@ -37,42 +37,14 @@
     <svg class="{{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
   {%- endmacro %}
 
-  {#- Mapeamento visual (apenas apresentação; os dados permanecem em app.py) -#}
-  {% set skill_icons = {
-    "Python": ["python"],
-    "Flask": ["flask"],
-    "SQLAlchemy": ["layers"],
-    "Node.js": ["nodejs"],
-    "Express": ["express"],
-    "HTML5": ["html5"],
-    "CSS3": ["css3"],
-    "JavaScript": ["javascript"],
-    "Tailwind CSS": ["tailwind"],
-    "Bootstrap": ["bootstrap"],
-    "SQLite": ["sqlite"],
-    "MySQL": ["database"],
-    "Linux (Debian, Ubuntu)": ["terminal"],
-    "TrueNAS SCALE": ["truenas"],
-    "Redes TCP/IP": ["network"],
-    "Git": ["git"],
-    "GitHub/GitLab": ["github", "gitlab"]
-  } %}
-  {% set category_icons = {
-    "Back-end": "server",
-    "Front-end": "layout",
-    "Banco de Dados": "database",
-    "Infraestrutura & Ferramentas": "terminal",
-    "Idiomas": "languages"
-  } %}
-
   <div class="page-shell">
-    <!-- Cabeçalho / Hero Compacto -->
+    <!-- Cabeçalho -->
     <header class="hero">
       <div class="hero-top">
         <figure class="portrait" data-initials="EF">
           <img
             id="avatar-img"
-            src="{{ url_for('static', filename='img/avatar.jpg') }}"
+            src="{{ url_for('static', filename=avatar_file) }}"
             alt="Foto de {{ profile.name }}"
             width="400"
             height="500"
@@ -102,51 +74,110 @@
         </div>
       </div>
 
-      <!-- Links de Contato -->
-      <nav class="contact-links" aria-label="Links de contato">
-        <a href="{{ profile.contacts.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="contact-link" title="WhatsApp">
-          {{ icon("whatsapp") }}
-          <span>{{ profile.contacts.whatsapp_display }}</span>
+      <!-- 3 canais de contato com o mesmo peso visual -->
+      <nav class="contact-grid" aria-label="Canais de contato">
+        {% for c in profile.contacts %}
+        <a
+          href="{{ c.url }}"
+          {% if c.external %}target="_blank" rel="noopener noreferrer"{% endif %}
+          class="contact-card"
+        >
+          <div class="contact-card-head">
+            <span class="contact-card-label">
+              {{ icon(c.icon) }}
+              <span>{{ c.label }}</span>
+            </span>
+            {{ icon("arrow", "contact-card-arrow no-print") }}
+          </div>
+          <span class="contact-card-value">{{ c.value }}</span>
+          <span class="contact-card-note">{{ c.note }}</span>
         </a>
-
-        <a href="{{ profile.contacts.email_url }}" class="contact-link" title="E-mail">
-          {{ icon("mail") }}
-          <span>{{ profile.contacts.email }}</span>
-        </a>
-
-        <a href="{{ profile.contacts.github_url }}" target="_blank" rel="noopener noreferrer" class="contact-link" title="GitHub">
-          {{ icon("github") }}
-          <span>github.com/{{ profile.contacts.github_username }}</span>
-        </a>
-
-        <a href="{{ profile.contacts.github_profile_repo_url }}" target="_blank" rel="noopener noreferrer" class="contact-link" title="README de perfil no GitHub">
-          {{ icon("book") }}
-          <span>Perfil GitHub ({{ profile.contacts.github_username }})</span>
-        </a>
-
-        <a href="{{ profile.contacts.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="contact-link" title="LinkedIn">
-          {{ icon("linkedin") }}
-          <span class="screen-only">LinkedIn</span>
-          <span class="print-only">linkedin.com/in/eduardo-fernandes-silva-43412b287</span>
-        </a>
+        {% endfor %}
       </nav>
     </header>
 
     <main>
-      <!-- 2. Resumo Profissional -->
-      <section class="section" aria-labelledby="sec-resumo">
-        <h2 id="sec-resumo" class="section-heading">{{ icon("user") }}<span>Resumo Profissional</span></h2>
-        <p class="summary-text">{{ profile.summary }}</p>
+      <!-- Sobre Mim (About Me) -->
+      <section class="section" aria-labelledby="sec-sobre">
+        <h2 id="sec-sobre" class="section-heading">{{ icon("user") }}<span>Sobre Mim</span></h2>
+        <p class="about-text">{{ profile.about }}</p>
       </section>
 
-      <!-- 3. Projetos em Destaque -->
+      <!-- Competências Técnicas Interativas -->
+      <section class="section" aria-labelledby="sec-competencias">
+        <div class="section-heading-row">
+          <h2 id="sec-competencias" class="section-heading">{{ icon("cpu") }}<span>Competências Técnicas</span></h2>
+          <span class="section-hint no-print">Passe o mouse ou toque para detalhes</span>
+        </div>
+
+        <div class="skills-interactive" id="skills-interactive">
+          <div class="skills-chip-grid" role="list">
+            {% for skill in profile.interactive_skills %}
+            <button
+              type="button"
+              class="skill-chip"
+              role="listitem"
+              aria-expanded="false"
+              aria-controls="skill-popover"
+              data-skill-id="{{ skill.id }}"
+              data-skill-title="{{ skill.name }}"
+              data-skill-what="{{ skill.what }}"
+              data-skill-practice="{{ skill.practice }}"
+            >
+              <span class="skill-chip-icons">
+                {% for icon_name in skill.icons %}{{ icon(icon_name, "icon icon--chip") }}{% endfor %}
+              </span>
+              <span class="skill-chip-name">{{ skill.name }}</span>
+            </button>
+            {% endfor %}
+          </div>
+
+          <!-- Painel / Card flutuante de detalhes (Desktop popover / Mobile sheet) -->
+          <div id="skill-popover-backdrop" class="skill-popover-backdrop no-print" hidden></div>
+          <aside
+            id="skill-popover"
+            class="skill-popover no-print"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="skill-popover-title"
+            hidden
+          >
+            <div class="skill-popover-header">
+              <h3 id="skill-popover-title" class="skill-popover-title"></h3>
+              <button type="button" id="skill-popover-close" class="skill-popover-close" aria-label="Fechar detalhes">
+                {{ icon("close") }}
+              </button>
+            </div>
+            <div class="skill-popover-body">
+              <div class="skill-popover-block">
+                <span class="skill-popover-label">O que é</span>
+                <p id="skill-popover-what" class="skill-popover-text"></p>
+              </div>
+              <div class="skill-popover-block">
+                <span class="skill-popover-label">Na prática</span>
+                <p id="skill-popover-practice" class="skill-popover-text"></p>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="languages-bar">
+          <span class="languages-label">{{ icon("languages") }}<span>Idiomas</span></span>
+          <span class="languages-values">{{ profile.languages | join(" · ") }}</span>
+        </div>
+      </section>
+
+      <!-- Projetos em Destaque -->
       <section class="section" aria-labelledby="sec-projetos">
         <h2 id="sec-projetos" class="section-heading">{{ icon("code") }}<span>Projetos em Destaque</span></h2>
         <div class="project-list">
           {% for project in profile.projects %}
           <article class="card project-card">
             <div class="project-header">
-              <h3 class="project-name">{{ project.name }}</h3>
+              <div class="project-title-group">
+                <h3 class="project-name">{{ project.name }}</h3>
+                <span class="authorship-badge">{{ project.authorship }}</span>
+              </div>
               <ul class="tag-list" aria-label="Tecnologias de {{ project.name }}">
                 {% for tag in project.tags %}
                 <li class="tag">{{ tag }}</li>
@@ -163,9 +194,30 @@
         </div>
       </section>
 
-      <!-- 4. Experiência Prática -->
+      <!-- IA Aplicada, Segurança da Informação & Voluntariado -->
+      <section class="section" aria-labelledby="sec-atuacao">
+        <h2 id="sec-atuacao" class="section-heading">{{ icon("sparkles") }}<span>IA Aplicada, Segurança &amp; Voluntariado</span></h2>
+        <div class="pillars-grid">
+          {% for pillar in profile.pillars %}
+          <article class="card pillar-card">
+            <div class="pillar-head">
+              {{ icon(pillar.icon, "icon pillar-icon") }}
+              <h3 class="pillar-title">{{ pillar.title }}</h3>
+            </div>
+            <p class="pillar-summary">{{ pillar.summary }}</p>
+            <ul class="bullet-list">
+              {% for point in pillar.points %}
+              <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Experiência Técnica (Estágio IFRO) -->
       <section class="section" aria-labelledby="sec-experiencia">
-        <h2 id="sec-experiencia" class="section-heading">{{ icon("briefcase") }}<span>Experiência Prática</span></h2>
+        <h2 id="sec-experiencia" class="section-heading">{{ icon("briefcase") }}<span>Estágio &amp; Experiência Técnica</span></h2>
         <div class="timeline-list">
           {% for exp in profile.experience %}
           <article class="timeline-item">
@@ -186,7 +238,7 @@
         </div>
       </section>
 
-      <!-- 5. Formação Acadêmica -->
+      <!-- Formação Acadêmica -->
       <section class="section" aria-labelledby="sec-formacao">
         <h2 id="sec-formacao" class="section-heading">{{ icon("cap") }}<span>Formação Acadêmica</span></h2>
         <div class="timeline-list">
@@ -199,45 +251,50 @@
               </div>
               <span class="timeline-period">{{ edu.period }}</span>
             </div>
+            {% if edu.note %}
+            <p class="timeline-note">{{ edu.note }}</p>
+            {% endif %}
           </article>
           {% endfor %}
         </div>
       </section>
 
-      <!-- 6. Competências Técnicas -->
-      <section class="section" aria-labelledby="sec-competencias">
-        <h2 id="sec-competencias" class="section-heading">{{ icon("cpu") }}<span>Competências Técnicas</span></h2>
-        <div class="skills-grid">
-          {% for group in profile.skills %}
-          <div class="skill-row">
-            <span class="skill-category">
-              {% if group.category in category_icons %}{{ icon(category_icons[group.category]) }}{% endif %}
-              <span>{{ group.category }}</span>
-            </span>
-            <ul class="tag-list" aria-label="{{ group.category }}">
-              {% for skill in group.tags %}
-              <li class="tag tag--skill">
-                {% for icon_name in skill_icons.get(skill, []) %}{{ icon(icon_name, "icon icon--tag") }}{% endfor %}
-                <span>{{ skill }}</span>
-              </li>
-              {% endfor %}
-            </ul>
-          </div>
+      <!-- Cursos e Eventos (preparada e oculta enquanto vazia) -->
+      {% if profile.courses_events %}
+      <section class="section" id="courses-events" aria-labelledby="sec-cursos">
+        <h2 id="sec-cursos" class="section-heading">{{ icon("award") }}<span>Cursos &amp; Eventos</span></h2>
+        <div class="courses-list">
+          {% for item in profile.courses_events %}
+          <article class="card course-item">
+            <div class="course-main">
+              <h3 class="course-title">
+                {% if item.url %}
+                <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+                {% else %}
+                {{ item.title }}
+                {% endif %}
+              </h3>
+              <span class="course-issuer">{{ item.issuer }}</span>
+            </div>
+            <span class="timeline-period">{{ item.date }}</span>
+          </article>
           {% endfor %}
         </div>
       </section>
+      {% endif %}
 
-      <!-- 7. Repositórios Recentes no GitHub (Client-side Fetch) -->
+      <!-- Repositórios Públicos Automáticos no GitHub -->
       <section
         class="section no-print"
         id="github-section"
         aria-labelledby="sec-github"
-        data-github-user="{{ profile.contacts.github_username }}"
+        data-github-user="{{ profile.github_username }}"
+        data-featured-repos="{{ featured_repo_slugs }}"
       >
         <div class="section-heading-row">
-          <h2 id="sec-github" class="section-heading">{{ icon("github") }}<span>Repositórios Recentes no GitHub</span></h2>
+          <h2 id="sec-github" class="section-heading">{{ icon("github") }}<span>Outros Repositórios no GitHub</span></h2>
           <a
-            href="{{ profile.contacts.github_url }}?tab=repositories"
+            href="{{ profile.github_url }}?tab=repositories"
             target="_blank"
             rel="noopener noreferrer"
             class="section-ext-link"
@@ -255,6 +312,8 @@
 
     <footer class="footer no-print">
       <span>{{ profile.name }}</span>
+      <span class="footer-sep" aria-hidden="true">&middot;</span>
+      <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
       <span class="footer-sep" aria-hidden="true">&middot;</span>
       <span>Flask &amp; PythonAnywhere</span>
     </footer>

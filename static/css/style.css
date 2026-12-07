@@ -1,0 +1,923 @@
+/* ==========================================================================
+   Eduardo Fernandes Silva — Currículo & Portfólio
+   Identidade: Preto & Branco Editorial (monocromático, alto contraste)
+   ========================================================================== */
+
+:root {
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Modo Claro — papel branco, tinta preta */
+  --bg: #ffffff;
+  --ink: #0a0a0a;
+  --ink-2: #2b2b2b;
+  --ink-3: #6b6b6b;
+  --ink-4: #9a9a9a;
+  --rule: #e6e6e6;
+  --rule-strong: #0a0a0a;
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --skeleton-from: #f3f3f3;
+  --skeleton-to: #e8e8e8;
+}
+
+[data-theme="dark"] {
+  /* Modo Escuro — papel preto, tinta branca */
+  --bg: #0a0a0a;
+  --ink: #f5f5f5;
+  --ink-2: #cfcfcf;
+  --ink-3: #8f8f8f;
+  --ink-4: #5e5e5e;
+  --rule: #242424;
+  --rule-strong: #f5f5f5;
+  --surface: #0a0a0a;
+  --surface-2: #151515;
+  --skeleton-from: #141414;
+  --skeleton-to: #1f1f1f;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.print-only {
+  display: none;
+}
+
+/* Layout em coluna única */
+.page-shell {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 3.25rem 1.5rem 3.5rem;
+  counter-reset: section;
+}
+
+/* ==========================================================================
+   Cabeçalho
+   ========================================================================== */
+.hero {
+  padding-bottom: 1.6rem;
+  margin-bottom: 2.4rem;
+  border-bottom: 1.5px solid var(--rule-strong);
+}
+
+.hero-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "portrait identity actions";
+  align-items: end;
+  gap: 1.5rem;
+}
+
+/* Retrato — moldura passe-partout em P&B */
+.portrait {
+  grid-area: portrait;
+  position: relative;
+  margin: 0;
+  width: 108px;
+  aspect-ratio: 4 / 5;
+  padding: 4px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  filter: grayscale(100%) contrast(1.08) brightness(1.02);
+}
+
+/* Fallback quando a imagem não carrega: iniciais tipográficas */
+.portrait--fallback img {
+  display: none;
+}
+
+.portrait--fallback::after {
+  content: attr(data-initials);
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  font-family: var(--font-serif);
+  font-size: 2.4rem;
+  color: var(--ink);
+}
+
+.hero-identity {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.hero-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5.2vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.hero-title {
+  margin: 0.65rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.hero-location {
+  margin: 0.4rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
+  color: var(--ink-3);
+}
+
+.hero-location .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* Ações (Imprimir & Tema) */
+.hero-actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 32px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.action-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.action-btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.action-btn--icon {
+  width: 32px;
+  padding: 0;
+}
+
+.icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .icon-sun {
+  display: inline-block;
+}
+
+[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* Contatos */
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.35rem;
+  margin-top: 1.4rem;
+}
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.contact-link .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ink);
+}
+
+.contact-link:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ==========================================================================
+   Seções
+   ========================================================================== */
+.section {
+  margin-bottom: 2.5rem;
+}
+
+.section:last-of-type {
+  margin-bottom: 0;
+}
+
+.section-heading {
+  counter-increment: section;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.section-heading::before {
+  content: counter(section, decimal-leading-zero);
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  margin-left: 0.4rem;
+  background-color: var(--rule);
+}
+
+.section-heading .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.section-heading-row .section-heading {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.section-ext-link {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.section-ext-link:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* Resumo */
+.summary-text {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   Projetos
+   ========================================================================== */
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card {
+  padding: 1.05rem 1.2rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  transition: border-color 160ms ease;
+}
+
+.card:hover {
+  border-color: var(--ink);
+}
+
+.project-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.6rem;
+}
+
+.project-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+/* Tags */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.tag--skill {
+  padding: 0.24rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--ink);
+  white-space: normal;
+  transition: border-color 140ms ease;
+}
+
+.tag--skill:hover {
+  border-color: var(--ink);
+}
+
+.icon--tag {
+  width: 13px;
+  height: 13px;
+  color: var(--ink);
+}
+
+/* Bullets */
+.bullet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bullet-list li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+
+.bullet-list li::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.72em;
+  width: 0.45rem;
+  height: 1px;
+  background: var(--ink);
+}
+
+/* ==========================================================================
+   Experiência & Formação
+   ========================================================================== */
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.timeline-item {
+  padding-left: 1rem;
+  border-left: 1.5px solid var(--ink);
+}
+
+.timeline-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.timeline-item:not(:has(.bullet-list)) .timeline-header {
+  margin-bottom: 0;
+}
+
+.timeline-role {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.timeline-org {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-3);
+}
+
+.timeline-period {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Competências
+   ========================================================================== */
+.skills-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 215px 1fr;
+  align-items: baseline;
+  gap: 0.45rem 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.skill-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.skill-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.skill-category .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   Repositórios do GitHub
+   ========================================================================== */
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.repo-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.repo-card:hover {
+  border-color: var(--ink);
+}
+
+.repo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.repo-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repo-arrow {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--ink-4);
+  transition: transform 140ms ease, color 140ms ease;
+}
+
+.repo-card:hover .repo-arrow {
+  color: var(--ink);
+  transform: translate(2px, -2px);
+}
+
+.repo-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.repo-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+.repo-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.repo-meta-item .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--ink-2);
+}
+
+.repo-lang-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-2);
+}
+
+.repo-status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px dashed var(--rule);
+  font-size: 0.84rem;
+  color: var(--ink-3);
+}
+
+.repo-status a {
+  color: var(--ink);
+  font-weight: 500;
+  border-bottom: 1px solid var(--ink);
+}
+
+.repo-skeleton {
+  height: 98px;
+  border: 1px solid var(--rule);
+  background: linear-gradient(90deg, var(--skeleton-from) 25%, var(--skeleton-to) 50%, var(--skeleton-from) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite ease-in-out;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repo-skeleton {
+    animation: none;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+.footer {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px solid var(--rule-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   Responsivo
+   ========================================================================== */
+@media (max-width: 640px) {
+  .page-shell {
+    padding: 1.5rem 1.15rem 2.5rem;
+  }
+
+  .hero-top {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "portrait actions"
+      "identity identity";
+    align-items: start;
+    gap: 1.1rem;
+  }
+
+  .portrait {
+    width: 92px;
+  }
+
+  .hero-actions {
+    justify-self: end;
+  }
+
+  .hero-name {
+    font-size: 2.35rem;
+  }
+
+  .contact-links {
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .contact-link {
+    align-self: flex-start;
+  }
+
+  .timeline-header {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .skill-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .repo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Impressão — Página A4 limpa (sempre papel branco / tinta preta)
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm 13mm;
+  }
+
+  :root,
+  [data-theme="dark"] {
+    --bg: #ffffff;
+    --ink: #000000;
+    --ink-2: #1a1a1a;
+    --ink-3: #444444;
+    --ink-4: #8a8a8a;
+    --rule: #cfcfcf;
+    --rule-strong: #000000;
+    --surface: #ffffff;
+    --surface-2: #f2f2f2;
+  }
+
+  html {
+    font-size: 12.5px;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print,
+  .screen-only {
+    display: none !important;
+  }
+
+  .print-only {
+    display: inline !important;
+  }
+
+  .page-shell {
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .hero {
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .hero-top {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "portrait identity";
+    gap: 1.1rem;
+  }
+
+  .portrait {
+    width: 78px;
+    padding: 3px;
+  }
+
+  .hero-name {
+    font-size: 2.35rem;
+  }
+
+  .hero-title {
+    margin-top: 0.4rem;
+  }
+
+  .contact-links {
+    margin-top: 0.75rem;
+    gap: 0.3rem 1rem;
+  }
+
+  .contact-link {
+    font-size: 0.8rem;
+    color: #000000;
+    border: none;
+  }
+
+  .contact-link .icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .section {
+    margin-bottom: 1.1rem;
+  }
+
+  .section-heading {
+    margin-bottom: 0.55rem;
+    font-weight: 600;
+  }
+
+  .summary-text {
+    max-width: none;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .project-list {
+    gap: 0.5rem;
+  }
+
+  .card {
+    padding: 0.55rem 0.75rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .project-header {
+    margin-bottom: 0.3rem;
+  }
+
+  .tag {
+    padding: 0.06rem 0.38rem;
+    font-size: 0.68rem;
+  }
+
+  .tag--skill {
+    padding: 0.1rem 0.42rem;
+    font-size: 0.78rem;
+  }
+
+  .icon--tag {
+    width: 11px;
+    height: 11px;
+  }
+
+  .bullet-list {
+    gap: 0.18rem;
+  }
+
+  .bullet-list li {
+    font-size: 0.86rem;
+    line-height: 1.42;
+  }
+
+  .timeline-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .timeline-header {
+    margin-bottom: 0.25rem;
+  }
+
+  .skill-row {
+    grid-template-columns: 185px 1fr;
+    padding: 0.38rem 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
